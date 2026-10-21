@@ -28,6 +28,7 @@ class TicketMessage extends Model
         ];
     }
 
+    /** @return BelongsTo<SupportTicket, $this> */
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(SupportTicket::class, 'support_ticket_id');

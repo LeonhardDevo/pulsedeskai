@@ -75,16 +75,19 @@ class Tenant extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<KnowledgeDocument, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(KnowledgeDocument::class);
     }
 
+    /** @return HasMany<SupportTicket, $this> */
     public function tickets(): HasMany
     {
         return $this->hasMany(SupportTicket::class);
