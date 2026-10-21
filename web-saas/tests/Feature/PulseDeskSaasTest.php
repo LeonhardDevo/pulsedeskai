@@ -6,6 +6,7 @@ use App\Models\KnowledgeDocument;
 use App\Models\SupportTicket;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -215,7 +216,7 @@ class PulseDeskSaasTest extends TestCase
         ])->assertStatus(200);
 
         // Verify raw SQLite/PostgreSQL value is AES-256 encrypted ciphertext, NOT plaintext
-        $rawCiphertext = \Illuminate\Support\Facades\DB::table('tenants')
+        $rawCiphertext = DB::table('tenants')
             ->where('slug', 'demo-store')
             ->value('ai_api_key');
 
@@ -267,4 +268,3 @@ class PulseDeskSaasTest extends TestCase
         $this->assertCount(7, $dashRes->json('metrics.weekly_series'));
     }
 }
-

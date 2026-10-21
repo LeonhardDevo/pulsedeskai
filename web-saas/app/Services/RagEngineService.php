@@ -33,6 +33,7 @@ class RagEngineService
                     'status' => 'indexed',
                     'last_indexed_at' => now(),
                 ]);
+
                 return $data;
             }
         } catch (\Throwable) {
@@ -94,11 +95,11 @@ class RagEngineService
             'answer' => $hasHumanKeyword
                 ? 'Диалог переведён на живого оператора поддержки.'
                 : ($bestDoc
-                    ? "По данным базы знаний («{$bestDoc->title}»):\n\n" . mb_substr($bestDoc->content, 0, 280)
+                    ? "По данным базы знаний («{$bestDoc->title}»):\n\n".mb_substr($bestDoc->content, 0, 280)
                     : 'В базе знаний пока нет документов для ответа.'),
             'confidence_score' => $hasHumanKeyword ? 0.25 : ($bestDoc ? 0.89 : 0.15),
             'intent' => $hasHumanKeyword ? 'human_request' : 'faq_question',
-            'needs_escalation' => $hasHumanKeyword || !$bestDoc,
+            'needs_escalation' => $hasHumanKeyword || ! $bestDoc,
             'escalation_reason' => $hasHumanKeyword ? 'Customer requested a human operator.' : null,
             'sources' => $bestDoc ? [[
                 'document_id' => (string) $bestDoc->id,

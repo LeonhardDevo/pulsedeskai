@@ -105,6 +105,7 @@ class Tenant extends Model
         if ($len <= 8) {
             return '••••••••';
         }
-        return substr($rawKey, 0, 6) . '••••••••' . substr($rawKey, -4);
+
+        return substr($rawKey, 0, 6).'••••••••'.substr($rawKey, -4);
     }
 }

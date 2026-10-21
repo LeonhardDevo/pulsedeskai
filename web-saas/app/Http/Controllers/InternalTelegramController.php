@@ -67,7 +67,7 @@ class InternalTelegramController extends Controller
                 'customer_name' => $validated['customer_name'],
                 'customer_username' => $validated['customer_username'] ?? null,
                 'status' => $needsEscalation ? 'escalated' : 'ai_handling',
-                'was_deflected' => !$needsEscalation,
+                'was_deflected' => ! $needsEscalation,
                 'intent' => $validated['intent'] ?? 'faq_question',
                 'avg_confidence' => $confidence,
                 'last_message_at' => now(),
@@ -88,10 +88,10 @@ class InternalTelegramController extends Controller
             'content' => $validated['customer_message'],
         ]);
 
-        if (!empty($validated['ai_response'])) {
+        if (! empty($validated['ai_response'])) {
             $ticket->messages()->create([
                 'sender_type' => 'ai',
-                'sender_name' => 'PulseDesk AI (' . ($validated['provider_used'] ?? $tenant->ai_provider) . ')',
+                'sender_name' => 'PulseDesk AI ('.($validated['provider_used'] ?? $tenant->ai_provider).')',
                 'content' => $validated['ai_response'],
                 'confidence_score' => $confidence,
                 'provider_used' => $validated['provider_used'] ?? $tenant->ai_provider,

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Http;
 class TelegramBridgeService
 {
     private string $botWebhookUrl;
+
     private string $internalSecret;
 
     public function __construct()

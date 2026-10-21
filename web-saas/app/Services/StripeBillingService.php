@@ -46,7 +46,7 @@ class StripeBillingService
 
     public function createCheckoutSession(Tenant $tenant, string $planId, string $successUrl, string $cancelUrl): array
     {
-        if (!isset(self::PLANS[$planId])) {
+        if (! isset(self::PLANS[$planId])) {
             throw new InvalidArgumentException("Invalid subscription plan: {$planId}");
         }
 
@@ -54,7 +54,7 @@ class StripeBillingService
         $stripeSecret = (string) config('services.stripe.secret', '');
 
         // When a real Stripe secret key is configured, call Stripe's Checkout Sessions API
-        if ($stripeSecret !== '' && !str_contains($stripeSecret, 'placeholder')) {
+        if ($stripeSecret !== '' && ! str_contains($stripeSecret, 'placeholder')) {
             $response = Http::withToken($stripeSecret)
                 ->asForm()
                 ->post('https://api.stripe.com/v1/checkout/sessions', [
@@ -73,6 +73,7 @@ class StripeBillingService
 
             if ($response->successful()) {
                 $session = $response->json();
+
                 return [
                     'session_id' => $session['id'],
                     'checkout_url' => $session['url'],
@@ -86,11 +87,11 @@ class StripeBillingService
             'plan' => $planId,
             'monthly_quota' => $plan['monthly_quota'],
             'subscription_status' => 'active',
-            'stripe_subscription_id' => 'sub_demo_' . $planId . '_' . $tenant->id,
+            'stripe_subscription_id' => 'sub_demo_'.$planId.'_'.$tenant->id,
         ]);
 
         return [
-            'session_id' => 'cs_test_demo_' . uniqid(),
+            'session_id' => 'cs_test_demo_'.uniqid(),
             'checkout_url' => $successUrl,
             'mode' => 'sandbox_instant',
         ];
@@ -115,8 +116,9 @@ class StripeBillingService
             return false;
         }
 
-        $signedPayload = $parts['t'] . '.' . $payload;
+        $signedPayload = $parts['t'].'.'.$payload;
         $expectedSig = hash_hmac('sha256', $signedPayload, $webhookSecret);
+
         return hash_equals($expectedSig, $parts['v1']);
     }
 
@@ -152,6 +154,7 @@ class StripeBillingService
                     'monthly_quota' => self::PLANS['starter']['monthly_quota'],
                 ]);
             }
+
             return ['handled' => true, 'event' => $type];
         }
 

@@ -33,6 +33,7 @@ class SupportAnalyticsService
             $dayStr = $date->format('Y-m-d');
             $dayTickets = $tickets->filter(function ($t) use ($dayStr) {
                 $ts = $t->last_message_at ?? $t->created_at;
+
                 return $ts && $ts->format('Y-m-d') === $dayStr;
             });
 

@@ -60,7 +60,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'title' => 'Совместимость аксессуаров и гарантия (Catalog & Compatibility)',
                     'category' => 'catalog',
-                    'content' => "Магнитные док-станции MagCharge Pro полностью совместимы с iPhone 13/14/15/16 и наушниками AirPods Pro 2 (разъем USB-C). На все устройства предоставляется официальная гарантия 12 месяцев.",
+                    'content' => 'Магнитные док-станции MagCharge Pro полностью совместимы с iPhone 13/14/15/16 и наушниками AirPods Pro 2 (разъем USB-C). На все устройства предоставляется официальная гарантия 12 месяцев.',
                     'chunks_count' => 1,
                 ],
             ];

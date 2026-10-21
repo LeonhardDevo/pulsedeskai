@@ -32,7 +32,7 @@ class BillingController extends Controller
         $session = $this->billingService->createCheckoutSession(
             tenant: $tenant,
             planId: $validated['plan'],
-            successUrl: url('/?billing=success&plan=' . $validated['plan']),
+            successUrl: url('/?billing=success&plan='.$validated['plan']),
             cancelUrl: url('/?billing=canceled')
         );
 
@@ -50,7 +50,7 @@ class BillingController extends Controller
         $signature = $request->header('Stripe-Signature');
         $webhookSecret = (string) config('services.stripe.webhook_secret', '');
 
-        if (!$this->billingService->verifyWebhookSignature($payload, $signature, $webhookSecret)) {
+        if (! $this->billingService->verifyWebhookSignature($payload, $signature, $webhookSecret)) {
             return response()->json(['error' => 'Invalid Stripe webhook signature'], 400);
         }
 
