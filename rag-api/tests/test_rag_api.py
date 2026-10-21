@@ -1,9 +1,9 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.schemas import LLMConfig
 from app.services.chunker import DocumentChunker
 from app.services.llm_router import LLMRouterFactory
-from app.schemas import LLMConfig
 
 client = TestClient(app)
 

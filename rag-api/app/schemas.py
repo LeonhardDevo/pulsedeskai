@@ -1,4 +1,5 @@
-from typing import Literal, Optional
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 ProviderType = Literal["openrouter", "opencode", "claude", "openai", "mock"]
@@ -18,19 +19,19 @@ class LLMConfig(BaseModel):
         default="openrouter",
         description="LLM provider selected by the tenant: openrouter, opencode, claude, openai, or mock",
     )
-    api_key: Optional[str] = Field(
+    api_key: str | None = Field(
         default=None,
         description="Tenant-specific BYOK API key for the selected provider",
     )
-    model: Optional[str] = Field(
+    model: str | None = Field(
         default=None,
         description="Model identifier (e.g. openai/gpt-4o-mini, claude-3-5-sonnet-latest, gpt-4o-mini)",
     )
-    base_url: Optional[str] = Field(
+    base_url: str | None = Field(
         default=None,
         description="Optional custom base URL override for OpenRouter / OpenCode / compatible endpoints",
     )
-    system_prompt: Optional[str] = Field(
+    system_prompt: str | None = Field(
         default=None,
         description="Custom merchant instructions for tone of voice and support rules",
     )
@@ -82,7 +83,7 @@ class RAGQueryResponse(BaseModel):
     confidence_score: float
     intent: CustomerIntent
     needs_escalation: bool
-    escalation_reason: Optional[str] = None
+    escalation_reason: str | None = None
     sources: list[SourceCitation] = Field(default_factory=list)
     provider_used: str
     model_used: str
@@ -91,9 +92,9 @@ class RAGQueryResponse(BaseModel):
 
 class ProviderVerifyRequest(BaseModel):
     provider: ProviderType
-    api_key: Optional[str] = None
-    model: Optional[str] = None
-    base_url: Optional[str] = None
+    api_key: str | None = None
+    model: str | None = None
+    base_url: str | None = None
 
 
 class ProviderVerifyResponse(BaseModel):

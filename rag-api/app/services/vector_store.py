@@ -1,6 +1,7 @@
 import json
 import re
 from dataclasses import dataclass
+
 from sqlalchemy import Column, Integer, String, Text, create_engine, delete, select, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
@@ -165,9 +166,7 @@ class HybridVectorStore:
                 ]
             else:
                 rows = (
-                    session.execute(
-                        select(DocumentChunkRecord).where(DocumentChunkRecord.tenant_id == tenant_id)
-                    )
+                    session.execute(select(DocumentChunkRecord).where(DocumentChunkRecord.tenant_id == tenant_id))
                     .scalars()
                     .all()
                 )
@@ -189,9 +188,7 @@ class HybridVectorStore:
             if query_tokens and doc_tokens:
                 exact_matches = len(query_tokens & doc_tokens)
                 stem_matches = sum(
-                    1
-                    for qt in query_tokens
-                    if len(qt) >= 4 and any(dt.startswith(qt[:4]) for dt in doc_tokens)
+                    1 for qt in query_tokens if len(qt) >= 4 and any(dt.startswith(qt[:4]) for dt in doc_tokens)
                 )
                 lexical_score = min(1.0, (exact_matches * 0.6 + stem_matches * 0.4) / max(1, len(query_tokens)))
             else:

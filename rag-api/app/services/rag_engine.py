@@ -1,6 +1,5 @@
 import re
 import time
-from typing import Optional
 
 from app.schemas import (
     CustomerIntent,
@@ -35,7 +34,7 @@ class PromptInjectionGuardrail:
     )
 
     @classmethod
-    def inspect(cls, query: str) -> tuple[bool, Optional[str]]:
+    def inspect(cls, query: str) -> tuple[bool, str | None]:
         q = query.lower().strip()
         for pattern in cls.INJECTION_PATTERNS:
             if re.search(pattern, q):
@@ -75,7 +74,7 @@ class RAGEngine:
         r"compatible|fit|specs|price|stock|available)\b"
     )
 
-    def __init__(self, store: Optional[HybridVectorStore] = None):
+    def __init__(self, store: HybridVectorStore | None = None):
         self.store = store or HybridVectorStore()
 
     @classmethod
@@ -166,7 +165,7 @@ class RAGEngine:
         confidence_score = round(top_score, 2)
 
         needs_escalation = False
-        escalation_reason: Optional[str] = None
+        escalation_reason: str | None = None
 
         if intent == "human_request":
             needs_escalation = True

@@ -1,0 +1,20 @@
+target-version = "py312"
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+]
+# Line length is enforced by `ruff format`; long user-facing strings are left intact.
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+# FastAPI dependency injection uses call expressions in argument defaults.
+"app/api/*.py" = ["B008"]

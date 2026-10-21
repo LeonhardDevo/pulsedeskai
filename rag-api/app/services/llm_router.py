@@ -2,12 +2,11 @@ import hashlib
 import math
 import re
 from abc import ABC, abstractmethod
-from typing import Optional
+
 import httpx
 
 from app.config import settings
 from app.schemas import ChatMessage, LLMConfig, SourceCitation
-
 
 EMBEDDING_DIM = 128
 
@@ -45,7 +44,7 @@ def compute_deterministic_embedding(text: str, dim: int = EMBEDDING_DIM) -> list
 def cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:
     if not vec_a or not vec_b or len(vec_a) != len(vec_b):
         return 0.0
-    dot = sum(a * b for a, b in zip(vec_a, vec_b))
+    dot = sum(a * b for a, b in zip(vec_a, vec_b, strict=True))
     norm_a = math.sqrt(sum(a * a for a in vec_a)) or 1.0
     norm_b = math.sqrt(sum(b * b for b in vec_b)) or 1.0
     return max(0.0, min(1.0, dot / (norm_a * norm_b)))
@@ -55,7 +54,7 @@ class BaseLLMProvider(ABC):
     provider_name: str
     default_model: str
 
-    def __init__(self, api_key: Optional[str] = None, model: Optional[str] = None, base_url: Optional[str] = None):
+    def __init__(self, api_key: str | None = None, model: str | None = None, base_url: str | None = None):
         self.api_key = (api_key or "").strip()
         self.model = (model or "").strip() or self.default_model
         self.base_url = (base_url or "").strip()
@@ -66,7 +65,7 @@ class BaseLLMProvider(ABC):
         query: str,
         sources: list[SourceCitation],
         history: list[ChatMessage],
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
     ) -> tuple[str, str, str]:
         """Returns (answer_text, provider_used, model_used)."""
         raise NotImplementedError
@@ -76,11 +75,10 @@ class BaseLLMProvider(ABC):
         query: str,
         sources: list[SourceCitation],
         history: list[ChatMessage],
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
     ) -> tuple[str, list[dict[str, str]]]:
         context_block = "\n\n".join(
-            f"[Source #{i + 1}: {s.title} ({s.category})]\n{s.excerpt}"
-            for i, s in enumerate(sources)
+            f"[Source #{i + 1}: {s.title} ({s.category})]\n{s.excerpt}" for i, s in enumerate(sources)
         )
         base_system = system_prompt or (
             "You are PulseDesk AI, a helpful first-line customer support specialist for an online store. "
@@ -88,7 +86,9 @@ class BaseLLMProvider(ABC):
             "Always reply in the same language as the customer's query (Russian or English). "
             "If the sources do not contain enough information, politely inform the customer that a human support agent will assist them shortly."
         )
-        full_system = f"{base_system}\n\n=== KNOWLEDGE BASE CONTEXT ===\n{context_block or 'No matching documents found.'}"
+        full_system = (
+            f"{base_system}\n\n=== KNOWLEDGE BASE CONTEXT ===\n{context_block or 'No matching documents found.'}"
+        )
         messages: list[dict[str, str]] = []
         for msg in history[-6:]:
             if msg.role in ("user", "assistant"):
@@ -111,7 +111,7 @@ class MockLLMProvider(BaseLLMProvider):
         query: str,
         sources: list[SourceCitation],
         history: list[ChatMessage],
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
     ) -> tuple[str, str, str]:
         is_ru = bool(re.search(r"[а-яА-ЯёЁ]", query))
         if not sources:
@@ -162,7 +162,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         query: str,
         sources: list[SourceCitation],
         history: list[ChatMessage],
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
     ) -> tuple[str, str, str]:
         if not self.api_key:
             fallback = MockLLMProvider(model=f"{self.model} (local-fallback)")
@@ -230,7 +230,7 @@ class ClaudeProvider(BaseLLMProvider):
         query: str,
         sources: list[SourceCitation],
         history: list[ChatMessage],
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
     ) -> tuple[str, str, str]:
         if not self.api_key:
             fallback = MockLLMProvider(model=f"{self.model} (local-fallback)")
@@ -274,7 +274,7 @@ class LLMRouterFactory:
     SUPPORTED_PROVIDERS = ("openrouter", "opencode", "claude", "openai", "mock")
 
     @classmethod
-    def create(cls, config: Optional[LLMConfig] = None) -> BaseLLMProvider:
+    def create(cls, config: LLMConfig | None = None) -> BaseLLMProvider:
         cfg = config or LLMConfig(
             provider=settings.default_llm_provider,  # type: ignore[arg-type]
             model=settings.default_llm_model,
