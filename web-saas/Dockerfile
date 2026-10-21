@@ -7,7 +7,7 @@ COPY resources ./resources
 COPY public ./public
 RUN npx vite build
 
-FROM php:8.3-cli
+FROM php:8.4-cli
 
 WORKDIR /var/www/html
 

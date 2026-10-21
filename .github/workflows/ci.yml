@@ -47,10 +47,10 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: ./tg-bot/package.json
+          cache-dependency-path: ./tg-bot/package-lock.json
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: TypeScript Typecheck
         run: npm run typecheck
@@ -59,7 +59,7 @@ jobs:
         run: npm test
 
   web-saas-tests:
-    name: Laravel 11 + Vue 3 SaaS & Stripe Billing (PHP 8.3 + PHPUnit)
+    name: Laravel 13 + Vue 3 SaaS & Stripe Billing (PHP 8.4 + PHPUnit)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -67,26 +67,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup PHP 8.3
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           extensions: mbstring, xml, ctype, json, pdo, pdo_sqlite, sqlite3, bcmath
           coverage: none
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Setup Node.js & Build Vue 3 / Inertia Assets
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: ./web-saas/package.json
+          cache-dependency-path: ./web-saas/package-lock.json
 
-      - name: Build Frontend Assets
+      - name: Build Vue 3 Frontend Assets
         run: |
-          npm install
+          npm ci
           npm run build
 
       - name: Prepare Laravel Environment & SQLite Test DB
